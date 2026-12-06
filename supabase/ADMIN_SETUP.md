@@ -3,14 +3,14 @@
 The app's publishable Supabase key cannot run DDL. Apply the migration through the Supabase Dashboard:
 
 1. Open **SQL Editor** for the Grinders project.
-2. Paste and run [`migrations/202612060001_profiles_and_usage.sql`](migrations/202612060001_profiles_and_usage.sql).
-3. In a separate query, approve the registered account and promote the portal owner to metrics admin. Replace the placeholder with the exact confirmed account email:
+2. Run [`migrations/202612060001_profiles_and_usage.sql`](migrations/202612060001_profiles_and_usage.sql), then [`migrations/202612060002_track_public_members.sql`](migrations/202612060002_track_public_members.sql), in that order.
+3. In a separate query, promote the portal owner to metrics admin. Replace the placeholder with the exact confirmed account email:
 
    ```sql
    insert into public.portal_members (user_id, is_admin)
    select id, true
    from auth.users
-   where lower(email) = lower('YOUR_INVITED_EMAIL')
+   where lower(email) = lower('YOUR_CONFIRMED_EMAIL')
      and email_confirmed_at is not null
    on conflict (user_id) do update set is_admin = true;
    ```
@@ -21,4 +21,4 @@ The app's publishable Supabase key cannot run DDL. Apply the migration through t
 
 The profile table stores only the Supabase user UUID, first profile creation time, and last activity time. It does not store emails, tool inputs, URLs, passwords, vault notes, IP addresses, or message content. Activity is refreshed once per minute while the authenticated app is open. The metrics are approximate browser activity, not proof a person is actively looking at the screen.
 
-Profiles are created only for approved `portal_members` after an AAL2 session calls the database function. Row-level security lets each authenticated user read only their own profile; the aggregate metrics function checks both AAL2 and the member's `is_admin` role. The `portal_members` table has no client access. To include another registered user in profile metrics, run a similar insert with `is_admin` set to `false`. Do not grant general access to `portal_members` or expose service-role credentials.
+After both migrations, profiles are created for any account that completes email verification and AAL2 MFA and opens the portal. Row-level security lets each authenticated user read only their own profile; the aggregate metrics function checks both AAL2 and the administrator's `is_admin` role. The `portal_members` table remains private and is used only to assign admin access; ordinary users do not need manual approval. Do not grant general access to `portal_members` or expose service-role credentials.

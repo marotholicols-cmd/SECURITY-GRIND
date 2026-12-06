@@ -9,6 +9,10 @@ const profileMigration = fs.readFileSync(
   path.join(__dirname, "..", "supabase", "migrations", "202612060001_profiles_and_usage.sql"),
   "utf8"
 );
+const publicMemberMigration = fs.readFileSync(
+  path.join(__dirname, "..", "supabase", "migrations", "202612060002_track_public_members.sql"),
+  "utf8"
+);
 
 test("catalog contains 55 uniquely identified defensive entries", () => {
   assert.equal(catalog.tools.length, 55);
@@ -35,4 +39,11 @@ test("profile metrics schema is MFA-gated, private, and administrator-only", () 
   assert.match(profileMigration, /auth\.jwt\(\)\s*->>\s*'aal'.*'aal2'/is);
   assert.match(profileMigration, /interval '5 minutes'/i);
   assert.match(profileMigration, /portal_usage_summary/);
+});
+
+test("public verified users can record profiles after MFA without admin approval", () => {
+  assert.match(publicMemberMigration, /auth\.jwt\(\)\s*->>\s*'aal'.*'aal2'/is);
+  assert.match(publicMemberMigration, /insert into public\.profiles/i);
+  assert.doesNotMatch(publicMemberMigration, /Approved portal member required/i);
+  assert.match(publicMemberMigration, /grant execute on function public\.record_my_activity\(\) to authenticated/i);
 });

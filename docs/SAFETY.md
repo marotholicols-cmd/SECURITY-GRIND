@@ -10,7 +10,7 @@ The portal is designed for defensive security work on systems you own or are aut
 - Mutating API requests require a same-origin `Origin` header. OTP and MFA attempts are rate-limited in-process.
 - The catalog endpoint requires an authenticated AAL2 session. Static app code remains public, as is normal for web applications; client-side UI hiding is not treated as an authorization control.
 - The backend uses only a Supabase publishable/anon key. Never configure a service-role key.
-- Optional profile analytics stores only approved user UUIDs and last-activity timestamps. Aggregate metrics are AAL2- and admin-gated; the migration must be applied explicitly.
+- Optional profile analytics stores UUIDs for users who complete email verification and MFA, plus last-activity timestamps. Aggregate metrics are AAL2- and admin-gated; the migrations must be applied explicitly.
 
 Email verification proves control of a mailbox. It is not government-ID verification or proof of a user's legal identity. Protect the Supabase project and email-delivery account, and use Supabase's abuse-prevention and rate-limit settings for public registration.
 
