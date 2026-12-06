@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <linearGradient id="skull" x1="48" x2="195" y1="35" y2="206" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f8ffd1"/>
+      <stop offset="1" stop-color="#9ca27b"/>
+    </linearGradient>
+    <linearGradient id="fire" x1="120" x2="120" y1="18" y2="99" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fffbb5"/>
+      <stop offset=".45" stop-color="#d7ff00"/>
+      <stop offset="1" stop-color="#687a00"/>
+    </linearGradient>
+    <filter id="glow" width="1.8" height="1.8" x="-.4" y="-.4">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+  </defs>
+  <circle cx="120" cy="124" r="95" fill="#d7ff00" fill-opacity=".08" filter="url(#glow)"/>
+  <path fill="url(#fire)" d="M75 91c-18-22 8-35 2-62 24 16 19 29 22 42 13-21 7-39 23-61 8 26 25 36 20 60 17-11 20-25 16-39 25 28 17 51 3 68l-86-8Z"/>
+  <path fill="url(#skull)" d="M120 45c-43 0-73 31-73 72 0 27 13 45 34 57v27c0 8 6 14 14 14h50c8 0 14-6 14-14v-27c21-12 34-30 34-57 0-41-30-72-73-72Z"/>
+  <path fill="#13150b" d="M72 112c0-15 12-27 27-27 14 0 25 10 27 24-7 11-18 17-31 17-9 0-17-5-23-14Zm121 0c0-15-12-27-27-27-14 0-25 10-27 24 7 11 18 17 31 17 9 0 17-5 23-14Z"/>
+  <path fill="#d7ff00" d="M95 133c5 0 9 4 9 9 0 10-7 21-9 31-2-10-9-21-9-31 0-5 4-9 9-9Zm51 0c5 0 9 4 9 9 0 10-7 21-9 31-2-10-9-21-9-31 0-5 4-9 9-9Z"/>
+  <path fill="#343829" d="M107 154h9v17h-9zm17 0h9v17h-9zm-22 39h36v8h-36z"/>
+  <path stroke="#d7ff00" stroke-linecap="round" stroke-opacity=".6" stroke-width="2" d="M95 176v22m51-22v22"/>
+</svg>

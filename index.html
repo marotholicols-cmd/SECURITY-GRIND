@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080907">
+  <meta name="description" content="Marotholi Grinders Security Portal — defensive security tools with verified-email access and mandatory MFA.">
+  <title>Grinders Security</title>
+  <link rel="stylesheet" href="assets/css/styles.css?v=2">
+</head>
+<body>
+  <main class="auth-screen" id="authScreen">
+    <section class="auth-card">
+      <div class="auth-brand-panel">
+        <div class="auth-logo">
+          <span class="brand-mark">G</span>
+          <span><strong>MAROTHOLI</strong><small>GRINDERS SECURITY PORTAL</small></span>
+        </div>
+        <img class="boot-art" src="assets/images/boot.svg" alt="Illustrated skull with lime fire and tears">
+        <p class="eyebrow">PRIVATE DEFENSIVE OPERATIONS</p>
+        <h1>Security takes<br>discipline.</h1>
+        <p class="auth-copy">A private portal for practical protection, incident readiness, and authorized security work.</p>
+        <p class="boot-pledge">Build with discipline.<br>Defend with purpose.<br>Stay accountable.</p>
+      </div>
+      <div class="auth-form-panel">
+        <div class="auth-step-label"><span class="privacy-dot"></span><span id="authStepText">EMAIL VERIFICATION REQUIRED</span></div>
+        <h2 id="authTitle">Verify your email</h2>
+        <p class="auth-help" id="authHelp">Enter an email you can access. New accounts are created after email verification; an authenticator app is also required.</p>
+        <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
+        <div class="auth-config-warning" id="authConfigWarning" hidden>
+          <strong>Authentication is not configured.</strong>
+          <p>Set up Supabase Auth, then complete the environment variables in <code>.env</code>. Access remains locked until the backend is ready.</p>
+        </div>
+        <form id="emailForm">
+          <label for="authEmail">Email address</label>
+          <input id="authEmail" type="email" autocomplete="email" required maxlength="254" placeholder="you@organization.com">
+          <button class="primary-button wide auth-submit" type="submit" id="sendOtpButton">Send verification code</button>
+        </form>
+        <form id="otpForm" hidden>
+          <label for="otpCode">Code from your email inbox (not SMS)</label>
+          <input id="otpCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" minlength="6" maxlength="8" required placeholder="6-digit code">
+          <button class="primary-button wide auth-submit" type="submit" id="verifyOtpButton">Verify email</button>
+          <button class="auth-back" type="button" id="backToEmail">Use a different email</button>
+        </form>
+        <form id="mfaForm" hidden>
+          <div class="auth-identity"><span>EMAIL VERIFIED</span><strong id="verifiedEmail"></strong></div>
+          <div id="enrollInstructions" hidden>
+            <p class="auth-help">Set up an authenticator app (Aegis, 1Password, Google Authenticator, or another TOTP app). Enter this setup key manually and save your recovery method securely.</p>
+            <label for="totpSecret">Authenticator setup key</label>
+            <code class="totp-secret" id="totpSecret"></code>
+          </div>
+          <div id="challengeInstructions" hidden>
+            <p class="auth-help">Enter the current 6-digit code from your enrolled authenticator app.</p>
+          </div>
+          <label for="totpCode">Authenticator code</label>
+          <input id="totpCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="000000">
+          <button class="primary-button wide auth-submit" type="submit" id="verifyMfaButton">Verify &amp; open portal</button>
+          <button class="auth-back" type="button" id="restartAuth">Cancel sign in</button>
+        </form>
+        <div class="auth-footer"><span class="privacy-dot"></span> Email OTP + authenticator MFA · Secure session cookie</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="Grinders home">
+        <span class="brand-mark">G</span>
+        <span>
+          <strong>GRINDERS</strong>
+          <small>SECURITY CONSOLE</small>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Primary navigation">
+        <button class="nav-item active" data-view="overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="link">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.9 12a5 5 0 0 1 5-5h3v2h-3a3 3 0 0 0 0 6h3v2h-3a5 5 0 0 1-5-5Zm7-1h2.2v2H10.9v-2Zm4.2-4h-3v2h3a3 3 0 0 1 0 6h-3v2h3a5 5 0 0 0 0-10Z"/></svg>
+          <span>Link check</span>
+        </button>
+        <button class="nav-item" data-view="password">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 8V7a5 5 0 0 0-10 0v1H5v13h14V8h-2Zm-8 0V7a3 3 0 0 1 6 0v1H9Zm3 10a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg>
+          <span>Password</span>
+        </button>
+        <button class="nav-item" data-view="scam">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2Zm1 15h-2v-2h2v2Zm0-4h-2V8h2v5Z"/></svg>
+          <span>Scam scan</span>
+        </button>
+        <button class="nav-item" data-view="privacy">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5.1 3.4 9.8 8 11 4.6-1.2 8-5.9 8-11V5l-8-3Zm-1 15-4-4 1.4-1.4 2.6 2.6 5.6-5.6L18 10l-7 7Z"/></svg>
+          <span>Privacy audit</span>
+        </button>
+        <button class="nav-item" data-view="hash">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h2l-1 18H6L7 3Zm8 0h2l-1 18h-2l1-18ZM3 7h18v2H3V7Zm-1 8h18v2H2v-2Z"/></svg>
+          <span>File hash</span>
+        </button>
+        <button class="nav-item" data-view="vault">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6H4a2 2 0 0 0-2 2v10h20V8a2 2 0 0 0-2-2ZM4 16V9h16v7H4Zm11-5h2v4h-2v-4Zm-4 0h2v4h-2v-4ZM7 11h2v4H7v-4Z"/></svg>
+          <span>AES vault</span>
+        </button>
+        <button class="nav-item" data-view="library">
+          <span class="nav-glyph">55</span>
+          <span>Tool library</span>
+        </button>
+        <button class="nav-item" id="metricsNav" data-view="metrics" hidden>
+          <span class="nav-glyph">#</span>
+          <span>Usage metrics</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="privacy-dot"></div>
+        <div>
+          <strong>Local only</strong>
+          <small>No tool inputs uploaded</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 19.5-5.2-5.2a7 7 0 1 0-1.5 1.5l5.2 5.2 1.5-1.5ZM5.5 11a5.5 5.5 0 1 1 11 0 5.5 5.5 0 0 1-11 0Z"/></svg>
+          <input id="toolSearch" type="search" placeholder="Search tools" autocomplete="off">
+        </div>
+        <div class="status">
+          <span class="status-pulse"></span>
+          <span class="signed-in-email" id="signedInEmail"></span>
+          <span id="currentTime">--:--</span>
+          <button class="logout-button" id="logoutButton" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="view active" id="overview">
+          <div class="page-heading">
+            <div>
+              <p class="eyebrow">DEFENSE CENTER</p>
+              <h1>Good <span id="daypart">morning</span>.</h1>
+              <p>Here’s your defensive readiness overview.</p>
+            </div>
+            <button class="primary-button" data-view-action="link">
+              Run link check
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 5 7 7-7 7-1.4-1.4 4.6-4.6H4v-2h12.2l-4.6-4.6L13 5Z"/></svg>
+            </button>
+          </div>
+
+          <div class="activity-warning" id="profileTrackingNotice" hidden></div>
+
+          <div class="readiness-grid">
+            <article class="readiness-card">
+              <div class="readiness-top">
+                <div>
+                  <span class="card-label">CHECKLIST PROGRESS</span>
+                  <strong id="defenseScore">0</strong><small>/100</small>
+                </div>
+                <div class="score-ring" id="scoreRing" style="--score:0">
+                  <span id="scorePercent">0%</span>
+                </div>
+              </div>
+              <div class="progress"><span id="scoreProgress" style="width:0%"></span></div>
+              <p id="readinessText">0 of 5 checklist items complete. This is a checklist, not a security rating.</p>
+            </article>
+
+            <article class="stat-card">
+              <span class="card-label">TOOLS RUN</span>
+              <strong id="toolsRun">0</strong>
+              <p>This session</p>
+            </article>
+            <article class="stat-card">
+              <span class="card-label">EXTERNAL LOOKUPS</span>
+              <strong>0<small> B</small></strong>
+              <p>Tools never contact targets</p>
+            </article>
+          </div>
+
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">QUICK ACTIONS</p>
+              <h2>Protect yourself</h2>
+            </div>
+          </div>
+
+          <div class="tool-grid" id="toolGrid">
+            <article class="tool-card" data-search="link phishing url scanner">
+              <div class="tool-icon mint">↗</div>
+              <div>
+                <h3>Link X-Ray</h3>
+                <p>Inspect a suspicious URL for red flags.</p>
+              </div>
+              <button class="text-button" data-view-action="link">Open <span>→</span></button>
+            </article>
+            <article class="tool-card" data-search="password key forge entropy generator">
+              <div class="tool-icon violet">K</div>
+              <div>
+                <h3>Key Forge</h3>
+                <p>Create and test strong passwords locally.</p>
+              </div>
+              <button class="text-button" data-view-action="password">Open <span>→</span></button>
+            </article>
+            <article class="tool-card" data-search="scam sms whatsapp message fraud">
+              <div class="tool-icon amber">!</div>
+              <div>
+                <h3>Scam Scan</h3>
+                <p>Spot pressure tactics in a message.</p>
+              </div>
+              <button class="text-button" data-view-action="scam">Open <span>→</span></button>
+            </article>
+            <article class="tool-card" data-search="privacy browser audit fingerprint tracker">
+              <div class="tool-icon blue">◎</div>
+              <div>
+                <h3>Privacy Audit</h3>
+                <p>Review this browser’s defensive settings.</p>
+              </div>
+              <button class="text-button" data-view-action="privacy">Open <span>→</span></button>
+            </article>
+          </div>
+
+          <div class="section-heading library-heading">
+            <div>
+              <p class="eyebrow">DEFENSIVE TOOLBOX</p>
+              <h2>55 ways to harden your security</h2>
+            </div>
+            <button class="secondary-button" data-view-action="library">Browse library</button>
+          </div>
+
+          <article class="daily-card">
+            <div class="daily-icon">✓</div>
+            <div>
+              <p class="eyebrow">DAILY DEFENSE</p>
+              <h3>Complete the 5-minute checklist</h3>
+              <p><span id="checklistCount">0</span> of 5 actions completed</p>
+            </div>
+            <button class="secondary-button" id="checklistButton">Review</button>
+          </article>
+        </section>
+
+        <section class="view" id="link">
+          <div class="page-heading compact">
+            <div><p class="eyebrow">LINK ANALYSIS</p><h1>Link X-Ray</h1><p>Analyze a URL without sending it to a server.</p></div>
+          </div>
+          <article class="workbench">
+            <div class="workbench-input">
+              <label for="urlInput">Suspicious URL</label>
+              <div class="input-action">
+                <input id="urlInput" type="url" placeholder="https://example.com/verify">
+                <button class="primary-button" id="scanLink">Analyze</button>
+              </div>
+            </div>
+            <div class="result-empty" id="urlResult">
+              <div class="result-icon">↗</div>
+              <h3>Paste a link to begin</h3>
+              <p>We’ll check common phishing and deception signals.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="password">
+          <div class="page-heading compact">
+            <div><p class="eyebrow">CREDENTIAL SECURITY</p><h1>Key Forge</h1><p>Generate strong passwords with cryptographically secure randomness.</p></div>
+          </div>
+          <article class="workbench split">
+            <div>
+              <label for="passwordLength">Password length</label>
+              <input id="passwordLength" type="range" min="12" max="32" value="20">
+              <div class="range-value"><span>12</span><strong id="lengthValue">20 characters</strong><span>32</span></div>
+              <button class="primary-button wide" id="forgePassword">Generate password</button>
+            </div>
+            <div class="password-output">
+              <span class="card-label">YOUR PASSWORD</span>
+              <div class="password-row">
+                <code id="generatedPassword">••••••••••••••••••••</code>
+                <button id="copyPassword" title="Copy password" aria-label="Copy password">⧉</button>
+              </div>
+              <div class="strength"><span id="strengthBar"></span></div>
+              <p id="entropyOutput">Generate a password to calculate estimated entropy.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="scam">
+          <div class="page-heading compact">
+            <div><p class="eyebrow">MESSAGE ANALYSIS</p><h1>Scam Scanner</h1><p>Look for common manipulation patterns in suspicious messages.</p></div>
+          </div>
+          <article class="workbench">
+            <label for="scamText">Message text</label>
+            <textarea id="scamText" rows="6" placeholder="Paste an SMS, email, or chat message here…"></textarea>
+            <button class="primary-button" id="scanScam">Scan message</button>
+            <div class="result-empty" id="scamResult">
+              <div class="result-icon">!</div>
+              <h3>Nothing checked yet</h3>
+              <p>Paste the message exactly as you received it.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="privacy">
+          <div class="page-heading compact">
+            <div><p class="eyebrow">DEVICE CHECK</p><h1>Privacy Audit</h1><p>Review browser-level signals and privacy settings.</p></div>
+            <button class="primary-button" id="runPrivacyAudit">Run audit</button>
+          </div>
+          <div class="audit-grid" id="auditGrid">
+            <article class="audit-item"><span class="audit-symbol">◎</span><div><h3>Connection</h3><p>Waiting to inspect</p></div><span class="audit-state">—</span></article>
+            <article class="audit-item"><span class="audit-symbol">D</span><div><h3>Do Not Track</h3><p>Waiting to inspect</p></div><span class="audit-state">—</span></article>
+            <article class="audit-item"><span class="audit-symbol">A</span><div><h3>Automation</h3><p>Waiting to inspect</p></div><span class="audit-state">—</span></article>
+            <article class="audit-item"><span class="audit-symbol">C</span><div><h3>App storage</h3><p>This app uses local storage only</p></div><span class="audit-state">—</span></article>
+          </div>
+        </section>
+
+        <section class="view" id="hash">
+          <div class="page-heading compact">
+            <div><p class="eyebrow">INTEGRITY CHECK</p><h1>File Hash</h1><p>Calculate a SHA-256 fingerprint entirely in your browser.</p></div>
+          </div>
+          <article class="workbench">
+            <label class="drop-zone" id="dropZone" for="fileInput">
+              <input id="fileInput" type="file">
+              <span class="upload-icon">↑</span>
+              <strong>Choose a file</strong>
+              <p>or drag and drop it here</p>
+            </label>
+            <div class="result-empty" id="hashResult">
+              <div class="result-icon">#</div>
+              <h3>No file selected</h3>
+              <p>The file is never uploaded.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="vault">
+          <div class="page-heading compact">
+            <div><p class="eyebrow">LOCAL ENCRYPTION</p><h1>AES Vault</h1><p>Encrypt a short note using AES-GCM in this browser.</p></div>
+          </div>
+          <article class="workbench split">
+            <div>
+              <label for="vaultPass">Master passphrase</label>
+              <input id="vaultPass" type="password" placeholder="Use a unique passphrase">
+              <label for="vaultNote">Secret note</label>
+              <textarea id="vaultNote" rows="5" placeholder="Text to encrypt…"></textarea>
+              <div class="button-row">
+                <button class="primary-button" id="encryptVault">Encrypt & save</button>
+                <button class="secondary-button" id="decryptVault">Decrypt</button>
+              </div>
+            </div>
+            <div class="vault-output">
+              <span class="card-label">VAULT STATUS</span>
+              <h3 id="vaultStatus">No saved vault</h3>
+              <p id="vaultResult">Your note will be encrypted on this device only.</p>
+              <button class="text-button danger" id="clearVault">Clear saved vault</button>
+            </div>
+          </article>
+        </section>
+
+        <section class="view" id="library">
+          <div class="page-heading compact">
+            <div>
+              <p class="eyebrow">GRINDERS SECURITY</p>
+              <h1>Tool library</h1>
+              <p>55 defensive utilities and guided protection workflows. No exploit or unauthorized scanning features.</p>
+            </div>
+          </div>
+          <div class="library-controls">
+            <label for="categoryFilter">Category</label>
+            <select id="categoryFilter"><option value="all">All categories</option></select>
+            <span id="toolCount" class="tool-count">Loading tools…</span>
+          </div>
+          <div class="catalog-grid" id="catalogGrid" aria-live="polite"></div>
+        </section>
+
+        <section class="view" id="metrics">
+          <div class="page-heading compact">
+            <div>
+              <p class="eyebrow">ADMIN ONLY · PRIVATE AGGREGATES</p>
+              <h1>Portal usage</h1>
+              <p>One profile per approved Supabase account. Active means activity in the last five minutes.</p>
+            </div>
+            <button class="primary-button" id="refreshMetrics">Refresh</button>
+          </div>
+          <div class="metric-grid">
+            <article class="metric-card"><span class="card-label">APPROVED PROFILES</span><strong id="metricProfiles">—</strong><p>Unique accounts that opened the portal</p></article>
+            <article class="metric-card"><span class="card-label">ACTIVE · 5 MIN</span><strong id="metricActive">—</strong><p>Recent authenticated activity</p></article>
+          </div>
+          <p class="metrics-status" id="metricsStatus" role="status">Usage metrics load from the protected Supabase database.</p>
+        </section>
+
+        <section class="view" id="header-audit">
+          <div class="page-heading compact">
+            <div><p class="eyebrow">AUTHORIZED WEB DEFENSE</p><h1>Header auditor</h1><p>Paste response headers from a site you administer. This tool sends no requests.</p></div>
+          </div>
+          <article class="workbench">
+            <label for="headersInput">HTTP response headers</label>
+            <textarea id="headersInput" rows="8" placeholder="Content-Security-Policy: default-src 'self'&#10;Strict-Transport-Security: max-age=31536000"></textarea>
+            <button class="primary-button" id="auditHeaders">Audit headers</button>
+            <div class="result-empty" id="headersResult"><div class="result-icon">H</div><h3>Paste headers to begin</h3><p>Get them from your own server’s configuration or a trusted admin console.</p></div>
+          </article>
+        </section>
+
+        <section class="view" id="password-hash">
+          <div class="page-heading compact">
+            <div><p class="eyebrow">LOCAL CREDENTIAL DEFENSE</p><h1>Password hash demo</h1><p>Derive a salted PBKDF2 hash in your browser for learning and local testing.</p></div>
+          </div>
+          <article class="workbench">
+            <label for="hashPasswordInput">Test password</label>
+            <input id="hashPasswordInput" type="password" autocomplete="off" placeholder="Use a throwaway test value">
+            <p class="tool-note">Never enter a real or reused password. Production apps should use a vetted server-side password-hashing library such as Argon2id.</p>
+            <button class="primary-button" id="derivePasswordHash">Derive PBKDF2 hash</button>
+            <div class="result-empty" id="passwordHashResult"><div class="result-icon">#</div><h3>Ready</h3><p>Uses PBKDF2-HMAC-SHA-256 with a fresh random salt.</p></div>
+          </article>
+        </section>
+
+        <section class="view" id="connection">
+          <div class="page-heading compact">
+            <div><p class="eyebrow">LOCAL DIAGNOSTICS</p><h1>Connection check</h1><p>Check browser-reported network status; this does not scan hosts or ports.</p></div>
+            <button class="primary-button" id="runConnectionCheck">Run check</button>
+          </div>
+          <div class="audit-grid" id="connectionResults"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="checklistModal" aria-hidden="true">
+    <article class="modal" role="dialog" aria-modal="true" aria-labelledby="checklistTitle">
+      <div class="modal-heading">
+        <div><p class="eyebrow">DAILY DEFENSE</p><h2 id="checklistTitle">Security checklist</h2></div>
+        <button class="modal-close" id="closeChecklist" aria-label="Close">×</button>
+      </div>
+      <div class="checklist">
+        <label><input type="checkbox" id="check1"><span><strong>System updated</strong><small>Install pending OS and app updates</small></span></label>
+        <label><input type="checkbox" id="check2"><span><strong>Device restarted</strong><small>Clear temporary memory and apply updates</small></span></label>
+        <label><input type="checkbox" id="check3"><span><strong>Lock screen enabled</strong><small>Use a strong PIN or biometric lock</small></span></label>
+        <label><input type="checkbox" id="check4"><span><strong>Two-factor authentication</strong><small>Protect important accounts</small></span></label>
+        <label><input type="checkbox" id="check5"><span><strong>Backup verified</strong><small>Confirm recent, recoverable backup</small></span></label>
+      </div>
+      <button class="primary-button wide" id="saveChecklist">Save checklist</button>
+    </article>
+  </div>
+
+  <div class="modal-backdrop" id="toolModal" aria-hidden="true">
+    <article class="modal" role="dialog" aria-modal="true" aria-labelledby="toolModalTitle">
+      <div class="modal-heading">
+        <div><p class="eyebrow" id="toolModalCategory">DEFENSIVE GUIDE</p><h2 id="toolModalTitle">Tool details</h2></div>
+        <button class="modal-close" id="closeToolModal" aria-label="Close">×</button>
+      </div>
+      <p class="tool-modal-summary" id="toolModalSummary"></p>
+      <div class="tool-modal-body" id="toolModalBody"></div>
+      <button class="primary-button wide" id="toolModalAction">Got it</button>
+    </article>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/defensive.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
